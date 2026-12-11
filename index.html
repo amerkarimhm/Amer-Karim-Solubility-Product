@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amer Karim — Solubility Product</title>
+<style>
+:root{--ink:#13212c;--muted:#5b7085;--line:#d8e1e8;--bg:#f5f8fa;--accent:#0b6f9c;--warn:#a3231b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+header{background:var(--ink);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.25rem}
+header p{margin:4px 0 0;color:#b9cddc;font-size:.9rem}
+main{max-width:920px;margin:0 auto;padding:18px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+input,select{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfdfe;direction:ltr;text-align:left}
+.hint{color:var(--muted);font-size:.82rem;margin:6px 0 0}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+td.num{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+.err{color:var(--warn);font-weight:600}
+.note{background:#f0f7fb;border-radius:8px;padding:8px 10px;margin-top:10px;font-size:.9rem}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
+</style>
+<header>
+  <h1>Amer Karim — Solubility Product</h1>
+  <p>حاصل الإذابة Ksp والذوبانية، وتأثير الأيون المشترك، وهل الملح هيترسب</p>
+</header>
+<main>
+<section>
+  <h2>1) الذوبانية من Ksp</h2>
+  <div class="grid">
+    <div><label for="k1">Ksp</label><input id="k1" value="1.8e-10"></div>
+    <div><label for="c1">عدد الكاتيونات في الوحدة</label><input id="c1" value="1"></div>
+    <div><label for="a1">عدد الأنيونات في الوحدة</label><input id="a1" value="1"></div>
+    <div><label for="m1">الكتلة المولية (g/mol)</label><input id="m1" value="143.3"></div>
+  </div>
+  <p class="hint">Ksp = (a s)^a (b s)^b. مثال: AgCl كاتيون واحد وأنيون واحد، و Ag₂CrO₄ كاتيونين وأنيون واحد.</p>
+  <p style="margin-top:12px"><button onclick="runSolubility()">احسب</button></p>
+  <div id="sout"></div>
+</section>
+
+<section>
+  <h2>2) Ksp من ذوبانية مقيسة</h2>
+  <div class="grid">
+    <div><label for="s2">الذوبانية (mol/dm³)</label><input id="s2" value="1.34e-5"></div>
+    <div><label for="c2">عدد الكاتيونات</label><input id="c2" value="1"></div>
+    <div><label for="a2">عدد الأنيونات</label><input id="a2" value="1"></div>
+  </div>
+  <p style="margin-top:12px"><button onclick="runKsp()">احسب</button></p>
+  <div id="kout"></div>
+</section>
+
+<section>
+  <h2>3) تأثير الأيون المشترك</h2>
+  <div class="grid">
+    <div><label for="k3">Ksp</label><input id="k3" value="1.8e-10"></div>
+    <div><label for="c3">عدد الكاتيونات</label><input id="c3" value="1"></div>
+    <div><label for="a3">عدد الأنيونات</label><input id="a3" value="1"></div>
+    <div><label for="cc3">تركيز الأيون المشترك (mol/dm³)</label><input id="cc3" value="0.1"></div>
+    <div><label for="which">الأيون الموجود</label><select id="which"><option value="anion">أنيون</option><option value="cation">كاتيون</option></select></div>
+  </div>
+  <p class="hint">وجود الأيون في المحلول قبل الإذابة بيقلل الذوبانية، والذوبانية الجديدة = s في وجود تركيز ثابت منه.</p>
+  <p style="margin-top:12px"><button onclick="runCommon()">احسب</button></p>
+  <div id="cout"></div>
+</section>
+
+<section>
+  <h2>4) هل هيترسب ملح؟</h2>
+  <div class="grid">
+    <div><label for="qc">تركيز الكاتيون (mol/dm³)</label><input id="qc" value="1e-4"></div>
+    <div><label for="qa">تركيز الأنيون (mol/dm³)</label><input id="qa" value="1e-4"></div>
+    <div><label for="qcn">عدد الكاتيونات</label><input id="qcn" value="1"></div>
+    <div><label for="qan">عدد الأنيونات</label><input id="qan" value="1"></div>
+    <div><label for="qk">Ksp</label><input id="qk" value="1.8e-10"></div>
+  </div>
+  <p class="hint">حاصل التفاعل Q = [كاتيون]^a [أنيون]^b، ولو Q أكبر من Ksp يبقى فيه ترسيب.</p>
+  <p style="margin-top:12px"><button onclick="runPrecipitate()">احسب</button></p>
+  <div id="qout"></div>
+</section>
+<footer>Amer Karim · حاصل الإذابة · التركيزات بالمول/دسم³</footer>
+</main>
+<script src="lib.js"></script>
+<script>
+function row(t, v) { return '<tr><th>' + t + '</th><td class="num">' + v + '</td></tr>'; }
+function show(id, rows) { document.getElementById(id).innerHTML = '<table>' + rows.join('') + '</table>'; }
+function fail(id, e) { document.getElementById(id).innerHTML = '<p class="err">' + e.message + '</p>'; }
+function num(x) { return Number(x).toExponential(4); }
+function v(id) { return document.getElementById(id).value; }
+
+function runSolubility() {
+  try {
+    var s = SolubilityProduct.solubilityFromKsp(v('k1'), v('c1'), v('a1'));
+    show('sout', [
+      row('الذوبانية (mol/dm³)', num(s)),
+      row('الذوبانية (g/dm³)', num(SolubilityProduct.solubilityInGrams(s, v('m1'))))
+    ]);
+  } catch (e) { fail('sout', e); }
+}
+
+function runKsp() {
+  try {
+    show('kout', [row('Ksp', num(SolubilityProduct.kspFromSolubility(v('s2'), v('c2'), v('a2'))))]);
+  } catch (e) { fail('kout', e); }
+}
+
+function runCommon() {
+  try {
+    var plain = SolubilityProduct.solubilityFromKsp(v('k3'), v('c3'), v('a3'));
+    var withIon = SolubilityProduct.commonIonSolubility(v('k3'), v('c3'), v('a3'), v('cc3'), v('which') === 'cation');
+    show('cout', [
+      row('الذوبانية في الماء النقي (mol/dm³)', num(plain)),
+      row('الذوبانية في وجود الأيون المشترك', num(withIon)),
+      row('نزلت بكام مرة', num(plain / withIon) + ' مرة')
+    ]);
+  } catch (e) { fail('cout', e); }
+}
+
+function runPrecipitate() {
+  try {
+    var q = SolubilityProduct.reactionQuotient(v('qc'), v('qa'), v('qcn'), v('qan'));
+    show('qout', [
+      row('حاصل التفاعل Q', num(q)),
+      row('Ksp', num(v('qk'))),
+      row('النتيجة', SolubilityProduct.willPrecipitate(q, v('qk')) ? 'فيه ترسيب' : 'مفيش ترسيب')
+    ]);
+    document.getElementById('qout').innerHTML += '<div class="note">' + SolubilityProduct.describe(q, v('qk')) + '</div>';
+  } catch (e) { fail('qout', e); }
+}
+</script>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "amer-karim-solubility-product",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Solubility product by Amer Karim: Ksp and molar solubility both ways, grams per litre, the common ion effect and whether a precipitate forms",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT",
+  "author": "Amer Karim"
+}
